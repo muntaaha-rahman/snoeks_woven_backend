@@ -19,6 +19,25 @@ cp .env.example .env   # fill in SMTP credentials
 Uses SQLite by default (zero setup). For production, set `DATABASE_URL` to a
 Postgres connection string in `.env`.
 
+## Login
+
+All endpoints except `/health` and `/auth/*` need a signed-in session (an
+HttpOnly cookie). There is no sign-up page. Create an account, or reset its
+password, from the command line:
+
+```bash
+.venv/bin/python -m app.create_user info@snoekswonen.nl
+# Docker: docker compose exec backend python -m app.create_user info@snoekswonen.nl
+```
+
+Every account has the same rights. Resetting a password signs out all devices.
+
+- `SESSION_DAYS` (default 90): renewed each time the app is opened online.
+- `AUTH_COOKIE_SECURE` (default true): set to false only for local http.
+- The frontend and API must be on the same site (for example
+  `meten.snoekswonen.nl` and `api.snoekswonen.nl`), or browsers will not send
+  the cookie.
+
 ## Tests
 
 ```bash
@@ -55,8 +74,7 @@ projects on the same machine.
 
 ## Known limitations
 
-- No authentication - built for use on a trusted internal network/devices,
-  since the spec didn't call for logins. Straightforward to add later.
+- No roles, two-step verification or self-service password reset.
 - Editing a visit (`PUT /visits/{id}`) replaces its entire room tree, so any
   previously attached photos on that visit's items are orphaned. Fine for
   correcting typos in customer details; re-attach photos if you edit rooms.

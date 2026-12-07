@@ -1,10 +1,10 @@
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.staticfiles import StaticFiles
 
+from app.auth import require_user
 from app.config import settings
 from app.database import Base, engine
-from app.routers import photos, visits
+from app.routers import auth, photos, uploads, visits
 
 Base.metadata.create_all(bind=engine)
 
@@ -18,10 +18,9 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-app.mount("/uploads", StaticFiles(directory=settings.upload_dir), name="uploads")
-
-app.include_router(visits.router)
-app.include_router(photos.router)
+app.include_router(auth.router)
+for router in (visits.router, photos.router, uploads.router):
+    app.include_router(router, dependencies=[Depends(require_user)])
 
 
 @app.get("/health")
