@@ -21,6 +21,10 @@ class Settings(BaseSettings):
 
     upload_dir: str = "uploads"
 
+    session_days: int = 90
+    # Only send the session cookie over HTTPS. Set to false for plain-http local use.
+    auth_cookie_secure: bool = True
+
     @property
     def cors_origin_list(self) -> list[str]:
         return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
